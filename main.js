@@ -98,7 +98,7 @@ async function loadModel(m) {
   const cams = await camsP;
   path = cams ? buildPath(cams.cameras, cams.up) : null;
   if (cams) {
-    camera.fov = Math.min(75, cams.fov_y);
+    camera.fov = Math.min(50, cams.fov_y);
     camera.updateProjectionMatrix();
     // movement speeds relative to scene size (the reconstruction has no metric scale)
     const k = path.length / 250;
