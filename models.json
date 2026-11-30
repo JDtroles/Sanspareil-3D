@@ -1,0 +1,11 @@
+[
+  {
+    "id": "preview",
+    "label": "Preview (Stage 1)",
+    "url": "splats/stage1.sog",
+    "cameras": "splats/stage1.cameras.json",
+    "note": "Preview reconstruction from ~900 frames; a higher-quality version is in progress.",
+    "tourSeconds": 240,
+    "start": "frame_000162.jpg"
+  }
+]

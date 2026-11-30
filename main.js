@@ -1,0 +1,177 @@
+import * as THREE from "three";
+import { SparkRenderer, SplatMesh, SparkControls } from "@sparkjsdev/spark";
+
+const $ = (id) => document.getElementById(id);
+const ui = {
+  canvas: $("view"), model: $("model"), loading: $("loading"), loadingText: $("loading-text"),
+  bar: $("bar-fill"), tour: $("tour"), path: $("path"), reset: $("reset"),
+  helpBtn: $("help-btn"), help: $("help"), info: $("info"),
+};
+
+// ---------- three.js / Spark setup ----------
+const renderer = new THREE.WebGLRenderer({ canvas: ui.canvas, antialias: false });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x101114);
+const camera = new THREE.PerspectiveCamera(60, 1, 0.001, 1000);
+scene.add(new SparkRenderer({ renderer }));
+
+// The reconstruction's "up" is arbitrary; the splat mesh is rotated so that up = +Y,
+// which the Spark pointer controls (yaw around Y, clamped pitch) assume.
+// (The rotation goes on the SplatMesh itself; a parent group's transform was not applied in tests.)
+const align = new THREE.Quaternion();
+
+const controls = new SparkControls({ canvas: ui.canvas });
+
+function resize() {
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener("resize", resize);
+resize();
+
+// ---------- camera path (filmed trajectory) ----------
+let path = null;   // { curve, quats, length }
+let t = 0;         // position along the path, 0..1
+let startT = 0;    // start view (models.json "start": image name of a well-reconstructed frame)
+let touring = false;
+let tourDuration = 240; // seconds for the whole path, set per model
+
+function buildPath(cams, up) {
+  align.setFromUnitVectors(new THREE.Vector3(...up).normalize(), new THREE.Vector3(0, 1, 0));
+  const pts = cams.map((c) => new THREE.Vector3(...c.p).applyQuaternion(align));
+  const quats = cams.map((c) => align.clone().multiply(new THREE.Quaternion(...c.q)));
+  // cumulative length along straight segments between the recorded cameras
+  const lengths = [0];
+  for (let i = 1; i < pts.length; i++) lengths.push(lengths[i - 1] + pts[i].distanceTo(pts[i - 1]));
+  return { pts, quats, lengths, length: lengths[lengths.length - 1], names: cams.map((c) => c.name) };
+}
+
+const _fwd = new THREE.Vector3(), _q = new THREE.Quaternion(), _target = new THREE.Vector3();
+function placeOnPath(u) {
+  if (!path) return;
+  t = Math.min(1, Math.max(0, u));
+  const s = t * path.length, L = path.lengths;
+  let i = 0;
+  while (i < L.length - 2 && L[i + 1] < s) i++;
+  const f = L[i + 1] > L[i] ? Math.min(1, (s - L[i]) / (L[i + 1] - L[i])) : 0;
+  // smoothstep inside each segment, so the tour eases through the recorded viewpoints
+  const g = f * f * (3 - 2 * f);
+  camera.position.lerpVectors(path.pts[i], path.pts[i + 1], g);
+  _q.slerpQuaternions(path.quats[i], path.quats[i + 1], g);
+  // keep the horizon level: look along the recorded direction but with world up
+  _fwd.set(0, 0, -1).applyQuaternion(_q);
+  camera.up.set(0, 1, 0);
+  camera.lookAt(_target.copy(camera.position).add(_fwd));
+  ui.path.value = String(t);
+}
+
+function setTouring(on) {
+  touring = on && !!path;
+  ui.tour.textContent = touring ? "❚❚ Pause" : "▶ Tour";
+  if (touring && t >= 1) t = 0;
+}
+
+// ---------- model loading ----------
+let mesh = null;
+let models = [];
+
+async function loadModel(m) {
+  setTouring(false);
+  ui.loading.hidden = false;
+  ui.loadingText.textContent = `Loading ${m.label}…`;
+  ui.bar.style.width = "0%";
+  if (mesh) { scene.remove(mesh); mesh.dispose(); mesh = null; }
+
+  const camsP = m.cameras ? fetch(m.cameras).then((r) => r.json()) : Promise.resolve(null);
+  const next = new SplatMesh({
+    url: m.url,
+    onProgress: (e) => {
+      if (e.lengthComputable) {
+        ui.bar.style.width = `${(100 * e.loaded / e.total).toFixed(1)}%`;
+        ui.loadingText.textContent = `Loading ${m.label}… ${(e.loaded / 1e6).toFixed(0)} / ${(e.total / 1e6).toFixed(0)} MB`;
+      }
+    },
+  });
+  const cams = await camsP;
+  path = cams ? buildPath(cams.cameras, cams.up) : null;
+  if (cams) {
+    camera.fov = Math.min(75, cams.fov_y);
+    camera.updateProjectionMatrix();
+    // movement speeds relative to scene size (the reconstruction has no metric scale)
+    const k = path.length / 250;
+    controls.fpsMovement.moveSpeed = k;
+    controls.pointerControls.slideSpeed = 0.006 * k;
+    controls.pointerControls.scrollSpeed = 0.0015 * k;
+    tourDuration = m.tourSeconds ?? 240;
+    // first exported camera at or after the configured frame (cameras are subsampled)
+    const k0 = Math.max(0, m.start ? path.names.findIndex((n) => n >= m.start) : 0);
+    startT = path.lengths[k0] / path.length;
+    placeOnPath(startT);
+  }
+  next.quaternion.copy(align);
+  scene.add(next);
+  mesh = next;
+  try {
+    await next.initialized;
+  } catch (err) {
+    ui.loadingText.textContent = `Could not load the model: ${err?.message ?? err}`;
+    return;
+  }
+  ui.loading.hidden = true;
+  const n = next.packedSplats?.numSplats;
+  ui.info.textContent = [m.note, n ? `${(n / 1e6).toFixed(2)} M Gaussians` : null].filter(Boolean).join(" · ");
+}
+
+async function init() {
+  if (!document.createElement("canvas").getContext("webgl2")) {
+    ui.loadingText.textContent = "Your browser does not support WebGL2, which this viewer needs.";
+    return;
+  }
+  models = await fetch("models.json").then((r) => r.json());
+  for (const m of models) ui.model.add(new Option(m.label, m.id));
+  ui.model.hidden = models.length < 2;
+  const wanted = new URLSearchParams(location.search).get("model");
+  const m = models.find((x) => x.id === wanted) ?? models[0];
+  ui.model.value = m.id;
+  await loadModel(m);
+}
+
+// ---------- UI events ----------
+ui.model.addEventListener("change", () => {
+  const m = models.find((x) => x.id === ui.model.value);
+  const url = new URL(location.href);
+  url.searchParams.set("model", m.id);
+  history.replaceState(null, "", url);
+  loadModel(m);
+});
+ui.tour.addEventListener("click", () => setTouring(!touring));
+ui.reset.addEventListener("click", () => { setTouring(false); placeOnPath(startT); });
+ui.path.addEventListener("input", () => { setTouring(false); placeOnPath(parseFloat(ui.path.value)); });
+ui.helpBtn.addEventListener("click", () => { ui.help.hidden = !ui.help.hidden; });
+window.addEventListener("keydown", (e) => {
+  if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
+  if (e.code === "Space") { e.preventDefault(); setTouring(!touring); }
+  if (e.code === "KeyR") { setTouring(false); placeOnPath(startT); }
+});
+
+// ---------- render loop ----------
+let last = performance.now();
+renderer.setAnimationLoop((now) => {
+  const dt = Math.min(0.1, (now - last) / 1000);
+  last = now;
+  if (touring) {
+    placeOnPath(t + dt / tourDuration);
+    if (t >= 1) setTouring(false);
+  }
+  // any user input through the controls takes over from the tour
+  if (controls.update(camera) && touring) setTouring(false);
+  renderer.render(scene, camera);
+});
+
+init().catch((err) => {
+  ui.loadingText.textContent = `Error: ${err?.message ?? err}`;
+});
+

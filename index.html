@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sanspareil 3D</title>
+  <meta name="description" content="Interactive 3D Gaussian splat reconstructed from a walk-through video.">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/",
+        "@sparkjsdev/spark": "https://cdn.jsdelivr.net/npm/@sparkjsdev/spark@2.4.0/dist/spark.module.min.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="view"></canvas>
+
+  <header class="panel top">
+    <h1>Sanspareil 3D</h1>
+    <select id="model" aria-label="Model"></select>
+  </header>
+
+  <div id="loading" class="panel center">
+    <p id="loading-text">Loading model…</p>
+    <div class="bar"><div id="bar-fill"></div></div>
+  </div>
+
+  <footer class="panel bottom">
+    <div class="row">
+      <button id="tour" type="button" title="Play the filmed path (Space)">▶ Tour</button>
+      <input id="path" type="range" min="0" max="1" step="0.0005" value="0" aria-label="Position along the filmed path">
+      <button id="reset" type="button" title="Back to the start view (R)">⟲</button>
+      <button id="help-btn" type="button" title="Controls">?</button>
+    </div>
+    <div id="help" hidden>
+      <b>Look:</b> drag &nbsp;·&nbsp; <b>Move:</b> W A S D, Q / E down / up, scroll wheel, right-drag &nbsp;·&nbsp;
+      <b>Touch:</b> one finger looks, two fingers move &nbsp;·&nbsp; <b>Tour:</b> Space &nbsp;·&nbsp; <b>Start view:</b> R
+    </div>
+    <p id="info" class="small"></p>
+  </footer>
+
+  <noscript><p class="panel center">This viewer needs JavaScript and WebGL2.</p></noscript>
+  <script>
+    // Show script/network failures instead of an endless "Loading…".
+    window.addEventListener("error", (e) => {
+      const el = document.getElementById("loading-text");
+      if (el) el.textContent = "Error: " + (e.message || "a script failed to load");
+    });
+  </script>
+  <script type="module" src="main.js"></script>
+</body>
+</html>
