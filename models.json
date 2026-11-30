@@ -1,10 +1,19 @@
 [
   {
     "id": "preview",
-    "label": "Preview (Stage 1)",
+    "label": "Stage 1 \u00b7 incremental poses (best so far)",
     "url": "splats/stage1.sog",
     "cameras": "splats/stage1.cameras.json",
-    "note": "Preview reconstruction from ~900 frames; a higher-quality version is in progress.",
+    "note": "Preview from ~900 frames (1 fps, 1080p). Held-out frames: PSNR 18.1 dB.",
+    "tourSeconds": 240,
+    "start": "frame_000724.jpg"
+  },
+  {
+    "id": "stage1-glomap",
+    "label": "Stage 1 \u00b7 global poses (GLOMAP)",
+    "url": "splats/stage1_glomap.sog",
+    "cameras": "splats/stage1_glomap.cameras.json",
+    "note": "Same frames, camera poses from COLMAP global mapper; less consistent. Held-out frames: PSNR 16.5 dB.",
     "tourSeconds": 240,
     "start": "frame_000724.jpg"
   }

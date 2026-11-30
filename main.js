@@ -132,7 +132,6 @@ async function init() {
   }
   models = await fetch("models.json").then((r) => r.json());
   for (const m of models) ui.model.add(new Option(m.label, m.id));
-  ui.model.hidden = models.length < 2;
   const wanted = new URLSearchParams(location.search).get("model");
   const m = models.find((x) => x.id === wanted) ?? models[0];
   ui.model.value = m.id;
