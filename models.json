@@ -1,5 +1,14 @@
 [
   {
+    "id": "live",
+    "label": "Stage 2 live preview (250/3113 frames)",
+    "url": "splats/live.sog",
+    "cameras": "splats/live.cameras.json",
+    "note": "Intermediate preview from the running reconstruction (250 of 3113 frames placed, 2026-11-30 15:47); quick training (15000 steps, full resolution). Held-out frames: PSNR 22.3 dB.",
+    "tourSeconds": 240,
+    "start": "frame_002632.jpg"
+  },
+  {
     "id": "preview",
     "label": "Stage 1 \u00b7 incremental poses (best so far)",
     "url": "splats/stage1.sog",
