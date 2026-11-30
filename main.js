@@ -4,7 +4,7 @@ import { SparkRenderer, SplatMesh, SparkControls } from "@sparkjsdev/spark";
 const $ = (id) => document.getElementById(id);
 const ui = {
   canvas: $("view"), model: $("model"), loading: $("loading"), loadingText: $("loading-text"),
-  bar: $("bar-fill"), tour: $("tour"), path: $("path"), reset: $("reset"),
+  bar: $("bar-fill"), tour: $("tour"), tourMode: $("tour-mode"), path: $("path"), reset: $("reset"),
   helpBtn: $("help-btn"), help: $("help"), info: $("info"),
 };
 
@@ -38,6 +38,10 @@ let t = 0;         // position along the path, 0..1
 let startT = 0;    // start view (models.json "start": image name of a well-reconstructed frame)
 let touring = false;
 let tourDuration = 240; // seconds for the whole path, set per model
+// Orbit tour around the center of the column area (models.json "orbit": {center, radius} in model
+// coordinates, computed by scripts/tour_center.py); the slider then sets the orbit angle.
+let orbit = null;       // { center: Vector3 (aligned), radius, seconds }
+let mode = "path";      // "orbit" | "path"
 
 function buildPath(cams, up) {
   align.setFromUnitVectors(new THREE.Vector3(...up).normalize(), new THREE.Vector3(0, 1, 0));
@@ -68,8 +72,29 @@ function placeOnPath(u) {
   ui.path.value = String(t);
 }
 
+function placeOnOrbit(u) {
+  t = ((u % 1) + 1) % 1;
+  const a = 2 * Math.PI * t;
+  camera.position.set(orbit.center.x + orbit.radius * Math.cos(a), orbit.center.y,
+                      orbit.center.z + orbit.radius * Math.sin(a));
+  camera.up.set(0, 1, 0);
+  camera.lookAt(orbit.center);   // look across the center towards the pillars on the far side
+  ui.path.value = String(t);
+}
+
+function place(u) { mode === "orbit" && orbit ? placeOnOrbit(u) : placeOnPath(u); }
+function startView() { mode === "orbit" && orbit ? placeOnOrbit(0) : placeOnPath(startT); }
+
+function setMode(m) {
+  mode = m === "orbit" && orbit ? "orbit" : "path";
+  ui.tourMode.value = mode;
+  ui.path.title = mode === "orbit" ? "Angle around the center" : "Position along the filmed path";
+  setTouring(false);
+  startView();
+}
+
 function setTouring(on) {
-  touring = on && !!path;
+  touring = on && (!!path || !!orbit);
   ui.tour.textContent = touring ? "❚❚ Pause" : "▶ Tour";
   if (touring && t >= 1) t = 0;
 }
@@ -109,8 +134,11 @@ async function loadModel(m) {
     // first exported camera at or after the configured frame (cameras are subsampled)
     const k0 = Math.max(0, m.start ? path.names.findIndex((n) => n >= m.start) : 0);
     startT = path.lengths[k0] / path.length;
-    placeOnPath(startT);
   }
+  orbit = m.orbit ? { center: new THREE.Vector3(...m.orbit.center).applyQuaternion(align),
+                      radius: m.orbit.radius, seconds: m.orbit.seconds ?? 90 } : null;
+  ui.tourMode.hidden = !orbit;
+  setMode(orbit ? "orbit" : "path");
   next.quaternion.copy(align);
   scene.add(next);
   mesh = next;
@@ -147,13 +175,14 @@ ui.model.addEventListener("change", () => {
   loadModel(m);
 });
 ui.tour.addEventListener("click", () => setTouring(!touring));
-ui.reset.addEventListener("click", () => { setTouring(false); placeOnPath(startT); });
-ui.path.addEventListener("input", () => { setTouring(false); placeOnPath(parseFloat(ui.path.value)); });
+ui.tourMode.addEventListener("change", () => setMode(ui.tourMode.value));
+ui.reset.addEventListener("click", () => { setTouring(false); startView(); });
+ui.path.addEventListener("input", () => { setTouring(false); place(parseFloat(ui.path.value)); });
 ui.helpBtn.addEventListener("click", () => { ui.help.hidden = !ui.help.hidden; });
 window.addEventListener("keydown", (e) => {
   if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
   if (e.code === "Space") { e.preventDefault(); setTouring(!touring); }
-  if (e.code === "KeyR") { setTouring(false); placeOnPath(startT); }
+  if (e.code === "KeyR") { setTouring(false); startView(); }
 });
 
 // ---------- render loop ----------
@@ -162,8 +191,8 @@ renderer.setAnimationLoop((now) => {
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
   if (touring) {
-    placeOnPath(t + dt / tourDuration);
-    if (t >= 1) setTouring(false);
+    if (mode === "orbit" && orbit) placeOnOrbit(t + dt / orbit.seconds);   // loops endlessly
+    else { placeOnPath(t + dt / tourDuration); if (t >= 1) setTouring(false); }
   }
   // any user input through the controls takes over from the tour
   if (controls.update(camera) && touring) setTouring(false);

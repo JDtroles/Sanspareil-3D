@@ -31,14 +31,18 @@
 
   <footer class="panel bottom">
     <div class="row">
-      <button id="tour" type="button" title="Play the filmed path (Space)">▶ Tour</button>
+      <button id="tour" type="button" title="Play the tour (Space)">▶ Tour</button>
+      <select id="tour-mode" aria-label="Tour type" hidden>
+        <option value="orbit">Center</option>
+        <option value="path">Filmed path</option>
+      </select>
       <input id="path" type="range" min="0" max="1" step="0.0005" value="0" aria-label="Position along the filmed path">
       <button id="reset" type="button" title="Back to the start view (R)">⟲</button>
       <button id="help-btn" type="button" title="Controls">?</button>
     </div>
     <div id="help" hidden>
       <b>Look:</b> drag &nbsp;·&nbsp; <b>Move:</b> W A S D, Q / E down / up, scroll wheel, right-drag &nbsp;·&nbsp;
-      <b>Touch:</b> one finger looks, two fingers move &nbsp;·&nbsp; <b>Tour:</b> Space &nbsp;·&nbsp; <b>Start view:</b> R
+      <b>Touch:</b> one finger looks, two fingers move &nbsp;·&nbsp; <b>Tour:</b> Space (Center = circle between the pillars, Filmed path = the walk) &nbsp;·&nbsp; <b>Start view:</b> R
     </div>
     <p id="info" class="small"></p>
   </footer>

@@ -15,7 +15,16 @@
     "cameras": "splats/stage1.cameras.json",
     "note": "Preview from ~900 frames (1 fps, 1080p). Held-out frames: PSNR 18.1 dB.",
     "tourSeconds": 240,
-    "start": "frame_000724.jpg"
+    "start": "frame_000724.jpg",
+    "orbit": {
+      "center": [
+        0.2938,
+        0.2902,
+        -0.0388
+      ],
+      "radius": 0.35,
+      "seconds": 90
+    }
   },
   {
     "id": "stage1-glomap",
@@ -24,6 +33,15 @@
     "cameras": "splats/stage1_glomap.cameras.json",
     "note": "Same frames, camera poses from COLMAP global mapper; less consistent. Held-out frames: PSNR 16.5 dB.",
     "tourSeconds": 240,
-    "start": "frame_000724.jpg"
+    "start": "frame_000724.jpg",
+    "orbit": {
+      "center": [
+        0.4274,
+        -0.0355,
+        -0.0538
+      ],
+      "radius": 0.326,
+      "seconds": 90
+    }
   }
 ]
