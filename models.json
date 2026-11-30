@@ -6,7 +6,16 @@
     "cameras": "splats/live.cameras.json",
     "note": "Intermediate preview from the running reconstruction (749 of 3113 frames placed, 2026-11-30 16:52); quick training (15000 steps, full resolution). Held-out frames: PSNR 20.2 dB.",
     "tourSeconds": 240,
-    "start": "frame_002209.jpg"
+    "start": "frame_002209.jpg",
+    "orbit": {
+      "center": [
+        0.4248,
+        0.7521,
+        -0.1921
+      ],
+      "radius": 0.5295,
+      "seconds": 90
+    }
   },
   {
     "id": "preview",
