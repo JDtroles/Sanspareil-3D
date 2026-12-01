@@ -1,19 +1,19 @@
 [
   {
-    "id": "live",
-    "label": "Stage 2 live preview (2748/3113 frames)",
-    "url": "splats/live.sog",
-    "cameras": "splats/live.cameras.json",
-    "note": "Intermediate preview from the running reconstruction (2748 of 3113 frames placed, 2026-11-30 21:22); quick training (15000 steps, full resolution). Held-out frames: PSNR 18.1 dB.",
-    "tourSeconds": 240,
-    "start": "frame_000923.jpg",
+    "id": "final",
+    "label": "Stage 2 \u00b7 4K (3089 frames)",
+    "url": "splats/final.sog",
+    "cameras": "splats/final.cameras.json",
+    "note": "3089 frames at 4K, best checkpoint by LPIPS (stage2_4k_e, step 180000). Held-out frames: PSNR 22.27 dB, SSIM 0.661, LPIPS 0.644.",
+    "tourSeconds": 300,
+    "start": "frame_001028.jpg",
     "orbit": {
       "center": [
-        -0.0768,
-        -0.3482,
-        0.016
+        -0.1168,
+        -0.0767,
+        0.0267
       ],
-      "radius": 0.3544,
+      "radius": 0.352,
       "seconds": 90
     }
   },
