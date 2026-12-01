@@ -26,4 +26,6 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .center p { margin: 0 0 8px; }
 .bar { height: 4px; background: rgba(255, 255, 255, 0.12); border-radius: 2px; overflow: hidden; }
 #bar-fill { height: 100%; width: 0; background: var(--accent); transition: width 0.2s; }
+.check { display: flex; gap: 6px; align-items: center; white-space: nowrap; cursor: pointer; }
+.check input { accent-color: var(--accent); margin: 0; }
 [hidden] { display: none !important; }

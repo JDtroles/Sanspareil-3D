@@ -5,7 +5,7 @@ const $ = (id) => document.getElementById(id);
 const ui = {
   canvas: $("view"), model: $("model"), loading: $("loading"), loadingText: $("loading-text"),
   bar: $("bar-fill"), tour: $("tour"), tourMode: $("tour-mode"), path: $("path"), reset: $("reset"),
-  helpBtn: $("help-btn"), help: $("help"), info: $("info"),
+  helpBtn: $("help-btn"), help: $("help"), info: $("info"), surr: $("surroundings"), surrBox: $("surr-box"),
 };
 
 // ---------- three.js / Spark setup ----------
@@ -103,16 +103,17 @@ function setTouring(on) {
 let mesh = null;
 let models = [];
 
-async function loadModel(m) {
-  setTouring(false);
+// models.json "crop": URL of a copy without the surroundings (scripts/crop_ruin.py), same coordinates
+function meshUrl(m) { return m.crop && !ui.surr.checked ? m.crop : m.url; }
+
+async function loadMesh(m) {
+  const url = meshUrl(m);
   ui.loading.hidden = false;
   ui.loadingText.textContent = `Loading ${m.label}…`;
   ui.bar.style.width = "0%";
   if (mesh) { scene.remove(mesh); mesh.dispose(); mesh = null; }
-
-  const camsP = m.cameras ? fetch(m.cameras).then((r) => r.json()) : Promise.resolve(null);
   const next = new SplatMesh({
-    url: m.url,
+    url,
     onProgress: (e) => {
       if (e.lengthComputable) {
         ui.bar.style.width = `${(100 * e.loaded / e.total).toFixed(1)}%`;
@@ -120,7 +121,26 @@ async function loadModel(m) {
       }
     },
   });
-  const cams = await camsP;
+  next.quaternion.copy(align);
+  scene.add(next);
+  mesh = next;
+  try {
+    await next.initialized;
+  } catch (err) {
+    ui.loadingText.textContent = `Could not load the model: ${err?.message ?? err}`;
+    return;
+  }
+  if (mesh !== next) return;   // superseded by a later load
+  ui.loading.hidden = true;
+  const n = next.packedSplats?.numSplats;
+  ui.info.textContent = [m.note, url === m.crop ? "surroundings removed" : null,
+                         n ? `${(n / 1e6).toFixed(2)} M Gaussians` : null].filter(Boolean).join(" · ");
+}
+
+async function loadModel(m) {
+  setTouring(false);
+  ui.surrBox.hidden = !m.crop;
+  const cams = m.cameras ? await fetch(m.cameras).then((r) => r.json()) : null;
   path = cams ? buildPath(cams.cameras, cams.up) : null;
   if (cams) {
     camera.fov = Math.min(50, cams.fov_y);
@@ -139,18 +159,7 @@ async function loadModel(m) {
                       radius: m.orbit.radius, seconds: m.orbit.seconds ?? 90 } : null;
   ui.tourMode.hidden = !orbit;
   setMode(orbit ? "orbit" : "path");
-  next.quaternion.copy(align);
-  scene.add(next);
-  mesh = next;
-  try {
-    await next.initialized;
-  } catch (err) {
-    ui.loadingText.textContent = `Could not load the model: ${err?.message ?? err}`;
-    return;
-  }
-  ui.loading.hidden = true;
-  const n = next.packedSplats?.numSplats;
-  ui.info.textContent = [m.note, n ? `${(n / 1e6).toFixed(2)} M Gaussians` : null].filter(Boolean).join(" · ");
+  await loadMesh(m);
 }
 
 async function init() {
@@ -159,6 +168,7 @@ async function init() {
     return;
   }
   models = await fetch("models.json").then((r) => r.json());
+  ui.surr.checked = new URLSearchParams(location.search).get("surroundings") !== "0";
   for (const m of models) ui.model.add(new Option(m.label, m.id));
   const wanted = new URLSearchParams(location.search).get("model");
   const m = models.find((x) => x.id === wanted) ?? models[0];
@@ -173,6 +183,12 @@ ui.model.addEventListener("change", () => {
   url.searchParams.set("model", m.id);
   history.replaceState(null, "", url);
   loadModel(m);
+});
+ui.surr.addEventListener("change", () => {
+  const url = new URL(location.href);
+  if (ui.surr.checked) url.searchParams.delete("surroundings"); else url.searchParams.set("surroundings", "0");
+  history.replaceState(null, "", url);
+  loadMesh(models.find((x) => x.id === ui.model.value));   // keeps the current view and tour
 });
 ui.tour.addEventListener("click", () => setTouring(!touring));
 ui.tourMode.addEventListener("change", () => setMode(ui.tourMode.value));

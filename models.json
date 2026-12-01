@@ -15,7 +15,8 @@
       ],
       "radius": 0.352,
       "seconds": 90
-    }
+    },
+    "crop": "splats/final_ruin.sog"
   },
   {
     "id": "preview",
