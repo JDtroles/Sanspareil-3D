@@ -4,7 +4,8 @@
     "label": "Stage 2 \u00b7 4K (3089 frames)",
     "url": "splats/final.sog",
     "cameras": "splats/final.cameras.json",
-    "note": "3089 frames at 4K, best checkpoint by LPIPS (stage2_4k_e, step 180000). Held-out frames: PSNR 22.27 dB, SSIM 0.661, LPIPS 0.644.",
+    "crop": "splats/final_ruin.sog",
+    "note": "3089 frames at 4K, best checkpoint by LPIPS (stage2_4k_f, step 300000). Held-out frames: PSNR 22.42 dB, SSIM 0.664, LPIPS 0.639.",
     "tourSeconds": 300,
     "start": "frame_001028.jpg",
     "orbit": {
@@ -15,8 +16,7 @@
       ],
       "radius": 0.352,
       "seconds": 90
-    },
-    "crop": "splats/final_ruin.sog"
+    }
   },
   {
     "id": "preview",
