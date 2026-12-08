@@ -26,7 +26,16 @@
     "crop": "splats/g10_ruin.sog",
     "note": "10386 frames at 4K (10 fps), best checkpoint by LPIPS (stage3_10fps_g, step 399999). Held-out frames (the same 387 as the 3 fps model): PSNR 22.49 dB, SSIM 0.660, LPIPS 0.653.",
     "tourSeconds": 300,
-    "start": "f020567.jpg"
+    "start": "f020567.jpg",
+    "orbit": {
+      "center": [
+        -0.1224,
+        -0.071,
+        0.0262
+      ],
+      "radius": 0.3478,
+      "seconds": 90
+    }
   },
   {
     "id": "preview",
