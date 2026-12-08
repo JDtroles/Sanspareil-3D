@@ -19,6 +19,16 @@
     }
   },
   {
+    "id": "g10",
+    "label": "Stage 3 \u00b7 10 fps, F settings",
+    "url": "splats/g10.sog",
+    "cameras": "splats/g10.cameras.json",
+    "crop": "splats/g10_ruin.sog",
+    "note": "10386 frames at 4K (10 fps), best checkpoint by LPIPS (stage3_10fps_g, step 399999). Held-out frames (the same 387 as the 3 fps model): PSNR 22.49 dB, SSIM 0.660, LPIPS 0.653.",
+    "tourSeconds": 300,
+    "start": "f020567.jpg"
+  },
+  {
     "id": "preview",
     "label": "Stage 1 \u00b7 incremental poses (best so far)",
     "url": "splats/stage1.sog",
