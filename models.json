@@ -19,12 +19,12 @@
     }
   },
   {
-    "id": "h10",
-    "label": "Stage 3 \u00b7 10 fps, depth loss + bilateral grid",
-    "url": "splats/h10.sog",
-    "cameras": "splats/h10.cameras.json",
-    "crop": "splats/h10_ruin.sog",
-    "note": "10386 frames at 4K (10 fps), best checkpoint by LPIPS (stage3_10fps_h2, step 399999). Held-out frames (the same 387 as the 3 fps model): PSNR 21.36 dB, SSIM 0.659, LPIPS 0.646.",
+    "id": "g10",
+    "label": "Stage 3 \u00b7 10 fps, F settings, 800k steps",
+    "url": "splats/g10.sog",
+    "cameras": "splats/g10.cameras.json",
+    "crop": "splats/g10_ruin.sog",
+    "note": "10386 frames at 4K (10 fps), best checkpoint by LPIPS (stage3_10fps_g2, step 800000). Held-out frames (the same 387 as the 3 fps model): PSNR 22.71 dB, SSIM 0.668, LPIPS 0.638.",
     "tourSeconds": 300,
     "start": "f020567.jpg",
     "orbit": {
@@ -38,12 +38,12 @@
     }
   },
   {
-    "id": "g10",
-    "label": "Stage 3 \u00b7 10 fps, F settings",
-    "url": "splats/g10.sog",
-    "cameras": "splats/g10.cameras.json",
-    "crop": "splats/g10_ruin.sog",
-    "note": "10386 frames at 4K (10 fps), best checkpoint by LPIPS (stage3_10fps_g, step 399999). Held-out frames (the same 387 as the 3 fps model): PSNR 22.49 dB, SSIM 0.660, LPIPS 0.653.",
+    "id": "h10",
+    "label": "Stage 3 \u00b7 10 fps, depth loss + bilateral grid",
+    "url": "splats/h10.sog",
+    "cameras": "splats/h10.cameras.json",
+    "crop": "splats/h10_ruin.sog",
+    "note": "10386 frames at 4K (10 fps), best checkpoint by LPIPS (stage3_10fps_h2, step 399999). Held-out frames (the same 387 as the 3 fps model): PSNR 21.36 dB, SSIM 0.659, LPIPS 0.646.",
     "tourSeconds": 300,
     "start": "f020567.jpg",
     "orbit": {
